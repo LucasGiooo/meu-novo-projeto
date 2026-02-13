@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ateliê Management System</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body>
+    <div id="auth-container" class="auth-container hidden">
+        <!-- Auth content injected via JS -->
+    </div>
+
+    <div class="app-container" id="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="logo">
+                <i class="fa-solid fa-scissors"></i>
+                <h2>Ateliê Pro</h2>
+            </div>
+            <ul class="nav-links">
+                <li class="active" data-page="dashboard"><i class="fa-solid fa-chart-pie"></i> Dashboard</li>
+                <li data-page="clients"><i class="fa-solid fa-users"></i> Clientes</li>
+                <li data-page="services"><i class="fa-solid fa-shirt"></i> Serviços</li>
+                <li data-page="financial"><i class="fa-solid fa-coins"></i> Financeiro</li>
+                <li data-page="settings"><i class="fa-solid fa-cog"></i> Configurações</li>
+                <li id="logout-btn"><i class="fa-solid fa-sign-out-alt"></i> Sair</li>
+            </ul>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header>
+                <h1 id="page-title">Visão Geral</h1>
+                <div class="user-profile">
+                    <span>Olá, Costureira</span>
+                    <img src="https://ui-avatars.com/api/?name=Atelie&background=6c5ce7&color=fff" alt="User">
+                </div>
+            </header>
+
+            <div id="content-area">
+                <!-- Content will be injected here via JavaScript -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="modal-container" class="modal-container hidden">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

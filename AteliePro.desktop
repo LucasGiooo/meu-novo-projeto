@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Ateliê Pro System
+Comment=Sistema de Gestão para Ateliê
+Exec=/home/lucasgiovani/.gemini/antigravity/scratch/meu-novo-projeto/dist/AtelieApp
+Icon=utilities-terminal
+Terminal=true
+Categories=Office;Finance;
+StartupNotify=true
