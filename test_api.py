@@ -10,8 +10,8 @@ def test_api():
     # 1. Test GET / (Health Check)
     try:
         with urllib.request.urlopen(BASE_URL) as response:
-            data = json.loads(response.read().decode())
-            print(f"GET / Response: {data}")
+            if response.status == 200:
+                print("GET / Response: OK (HTML content)")
     except Exception as e:
         print(f"Failed to connect to server: {e}")
         return

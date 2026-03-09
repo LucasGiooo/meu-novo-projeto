@@ -1,84 +1,95 @@
-import sqlite3
+import pyodbc
 import os
 
-DB_NAME = "atelie.sqlite"
-DB_PATH = f"/home/lucasgiovani/.gemini/antigravity/scratch/meu-novo-projeto/{DB_NAME}"
+conn_str = 'DRIVER={ODBC Driver 18 for SQL Server};SERVER=WIN-POMSLITR8DN\\SQLEXPRESS;DATABASE=atelie;UID=sa;PWD=Gio190199;TrustServerCertificate=yes;'
 
 def create_tables():
-    conn = sqlite3.connect(DB_PATH)
+    conn = pyodbc.connect(conn_str)
     cursor = conn.cursor()
     
-    # Enable foreign keys
-    cursor.execute("PRAGMA foreign_keys = ON;")
-
     # Table: clients
     print("Creating table: clients...")
     cursor.execute('''
-        CREATE TABLE IF NOT EXISTS clients (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            name TEXT NOT NULL,
-            phone TEXT,
-            address TEXT,
-            birthday DATE,
-            created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-        )
+        IF OBJECT_ID('clients', 'U') IS NULL
+        BEGIN
+            CREATE TABLE clients (
+                id INT PRIMARY KEY IDENTITY(1,1),
+                name NVARCHAR(255) NOT NULL,
+                phone NVARCHAR(50),
+                address NVARCHAR(MAX),
+                birthday DATE,
+                created_at DATETIME DEFAULT GETDATE()
+            )
+        END
     ''')
 
     # Table: services
     print("Creating table: services...")
     cursor.execute('''
-        CREATE TABLE IF NOT EXISTS services (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            client_id INTEGER NOT NULL,
-            description TEXT NOT NULL,
-            status TEXT DEFAULT 'Pendente',
-            start_date DATE,
-            deadline_date DATE,
-            price REAL,
-            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (client_id) REFERENCES clients (id) ON DELETE CASCADE
-        )
+        IF OBJECT_ID('services', 'U') IS NULL
+        BEGIN
+            CREATE TABLE services (
+                id INT PRIMARY KEY IDENTITY(1,1),
+                client_id INT NOT NULL,
+                description NVARCHAR(MAX) NOT NULL,
+                status NVARCHAR(50) DEFAULT 'Pendente',
+                start_date DATE,
+                deadline_date DATE,
+                price DECIMAL(10,2),
+                created_at DATETIME DEFAULT GETDATE(),
+                FOREIGN KEY (client_id) REFERENCES clients (id) ON DELETE CASCADE
+            )
+        END
     ''')
 
     # Table: payments
     print("Creating table: payments...")
     cursor.execute('''
-        CREATE TABLE IF NOT EXISTS payments (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            service_id INTEGER NOT NULL,
-            amount REAL NOT NULL,
-            date DATE DEFAULT CURRENT_DATE,
-            type TEXT,
-            notes TEXT,
-            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (service_id) REFERENCES services (id) ON DELETE CASCADE
-        )
+        IF OBJECT_ID('payments', 'U') IS NULL
+        BEGIN
+            CREATE TABLE payments (
+                id INT PRIMARY KEY IDENTITY(1,1),
+                service_id INT NOT NULL,
+                amount DECIMAL(10,2) NOT NULL,
+                date DATE DEFAULT CAST(GETDATE() AS DATE),
+                type NVARCHAR(50),
+                notes NVARCHAR(MAX),
+                created_at DATETIME DEFAULT GETDATE(),
+                FOREIGN KEY (service_id) REFERENCES services (id) ON DELETE CASCADE
+            )
+        END
     ''')
 
     # Table: users
     print("Creating table: users...")
     cursor.execute('''
-        CREATE TABLE IF NOT EXISTS users (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            username TEXT UNIQUE NOT NULL,
-            password_hash TEXT NOT NULL,
-            created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-        )
+        IF OBJECT_ID('users', 'U') IS NULL
+        BEGIN
+            CREATE TABLE users (
+                id INT PRIMARY KEY IDENTITY(1,1),
+                username NVARCHAR(255) UNIQUE NOT NULL,
+                password_hash NVARCHAR(255) NOT NULL,
+                created_at DATETIME DEFAULT GETDATE()
+            )
+        END
     ''')
 
     # Table: settings
     print("Creating table: settings...")
     cursor.execute('''
-        CREATE TABLE IF NOT EXISTS settings (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            user_id INTEGER NOT NULL,
-            app_name TEXT DEFAULT 'Ateliê Pro',
-            logo_url TEXT,
-            primary_color TEXT DEFAULT '#4f46e5',
-            secondary_color TEXT DEFAULT '#ec4899',
-            updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
-        )
+        IF OBJECT_ID('settings', 'U') IS NULL
+        BEGIN
+            CREATE TABLE settings (
+                id INT PRIMARY KEY IDENTITY(1,1),
+                user_id INT NOT NULL,
+                app_name NVARCHAR(255) DEFAULT 'Ateliê Pro',
+                logo_url NVARCHAR(MAX),
+                primary_color NVARCHAR(50) DEFAULT '#4f46e5',
+                secondary_color NVARCHAR(50) DEFAULT '#ec4899',
+                updated_at DATETIME DEFAULT GETDATE(),
+                FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+            )
+        END
     ''')
     
     conn.commit()
@@ -86,6 +97,4 @@ def create_tables():
     print("Database schema initialized successfully.")
 
 if __name__ == "__main__":
-    if not os.path.exists(os.path.dirname(DB_PATH)):
-        os.makedirs(os.path.dirname(DB_PATH))
     create_tables()
